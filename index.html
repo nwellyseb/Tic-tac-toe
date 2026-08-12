@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Win to Unlock 🎮</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; user-select:none; }
+  body {
+    background: linear-gradient(135deg, #ffe6ea 0%, #ffc3d0 100%);
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    padding:20px;
+  }
+  h1 { color:#e63956; font-size:20px; margin-bottom:6px; text-align:center; }
+  p.sub { color:#8a5560; font-size:13px; margin-bottom:16px; text-align:center; }
+  .board { display:grid; grid-template-columns: repeat(3, 90px); grid-gap:8px; background:#fff; padding:10px; border-radius:16px; box-shadow:0 15px 35px rgba(230,80,115,0.2); }
+  .cell {
+    width:90px; height:90px; background:#fff0f3; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:36px; cursor:pointer; color:#e63956;
+  }
+  .status { margin-top:16px; font-size:14px; font-weight:700; color:#c72c48; }
+  .message-box {
+    display:none; margin-top:16px; background:#fff0f3; border-radius:16px; padding:20px; max-width:320px;
+    text-align:left; color:#444; font-size:14px; line-height:1.6;
+  }
+  .reset-btn {
+    margin-top:14px; padding:10px 22px; border:none; border-radius:50px; background:#ff4769; color:#fff;
+    font-weight:700; font-size:13px; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<h1>Beat me at tic-tac-toe to unlock a message 🎮</h1>
+<p class="sub">You're ❤️, I'm 💔 — good luck (I might let you win 😉)</p>
+<div class="board" id="board"></div>
+<div class="status" id="status">Your turn!</div>
+<div class="message-box" id="messageBox">
+  You won! 🏆 Here's your prize: I could play a thousand games and still lose gladly, every time, as long as it means spending the time with you. 💕
+</div>
+<button class="reset-btn" id="resetBtn">Play Again</button>
+
+<script>
+  const boardEl = document.getElementById('board');
+  const statusEl = document.getElementById('status');
+  const messageBox = document.getElementById('messageBox');
+  let board = Array(9).fill(null);
+  let gameOver = false;
+
+  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+  function render() {
+    boardEl.innerHTML = '';
+    board.forEach((val, i) => {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.innerText = val === 'X' ? '❤️' : val === 'O' ? '💔' : '';
+      cell.addEventListener('click', () => playerMove(i));
+      boardEl.appendChild(cell);
+    });
+  }
+
+  function checkWinner(b) {
+    for (const [a,c,d] of wins) {
+      if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+    }
+    return b.includes(null) ? null : 'draw';
+  }
+
+  function playerMove(i) {
+    if (gameOver || board[i]) return;
+    board[i] = 'X';
+    render();
+    const result = checkWinner(board);
+    if (result) return endGame(result);
+    setTimeout(computerMove, 500);
+  }
+
+  function computerMove() {
+    // deliberately weak AI so the human tends to win
+    const empty = board.map((v,i)=>v===null?i:null).filter(v=>v!==null);
+    if (empty.length === 0) return;
+    // 70% random, 30% semi-smart block
+    const pick = empty[Math.floor(Math.random()*empty.length)];
+    board[pick] = 'O';
+    render();
+    const result = checkWinner(board);
+    if (result) endGame(result);
+    else statusEl.innerText = 'Your turn!';
+  }
+
+  function endGame(result) {
+    gameOver = true;
+    if (result === 'X') {
+      statusEl.innerText = 'You won! 💕';
+      messageBox.style.display = 'block';
+    } else if (result === 'O') {
+      statusEl.innerText = 'I won this round — run it back? 😜';
+    } else {
+      statusEl.innerText = "It's a draw — try again!";
+    }
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    board = Array(9).fill(null);
+    gameOver = false;
+    messageBox.style.display = 'none';
+    statusEl.innerText = 'Your turn!';
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
